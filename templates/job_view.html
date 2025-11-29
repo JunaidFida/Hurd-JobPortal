@@ -1,0 +1,118 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<section class="bg-white shadow-sm rounded p-4 p-lg-5 mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3">
+        <div>
+            <p class="text-uppercase text-muted mb-1">{{ job.company }}</p>
+            <h1 class="h2">{{ job.job_title }}</h1>
+            <p class="text-muted mb-2"><i class="bi bi-geo-alt me-1"></i>{{ job.location }}</p>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="badge text-bg-primary">{{ job.workplace }}</span>
+                <span class="badge text-bg-light text-dark">{{ job.employment }}</span>
+                <span class="badge text-bg-secondary">{{ job.seniority }}</span>
+            </div>
+        </div>
+        <div class="text-md-end">
+            <p class="mb-1 text-muted">Posted {{ job.created_at.strftime("%b %d, %Y") }}</p>
+            <p class="small text-muted mb-3">{{ job.applications|length }} candidate{% if job.applications|length != 1 %}s{% endif %}
+                expressed interest</p>
+            <div class="d-flex gap-2 flex-wrap justify-content-md-end">
+                <a class="btn btn-outline-secondary" href="{{ url_for('job_list') }}">Back to dashboard</a>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#applyModal">
+                    I'm interested
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="bg-white shadow-sm rounded p-4 p-lg-5">
+    <div class="row mb-5 g-4">
+        <div class="col-md-4">
+            <small class="text-muted text-uppercase d-block mb-1">Industries</small>
+            {% if job.industries %}
+            <p class="mb-0">{{ job.industries | join(', ') }}</p>
+            {% else %}
+            <p class="text-muted mb-0">Not specified</p>
+            {% endif %}
+        </div>
+        <div class="col-md-4">
+            <small class="text-muted text-uppercase d-block mb-1">Job functions</small>
+            {% if job.job_functions %}
+            <p class="mb-0">{{ job.job_functions | join(', ') }}</p>
+            {% else %}
+            <p class="text-muted mb-0">Not specified</p>
+            {% endif %}
+        </div>
+        <div class="col-md-4">
+            <small class="text-muted text-uppercase d-block mb-1">Skills</small>
+            {% if job.skills %}
+            <div>
+                {% for skill in job.skills %}
+                <span class="badge rounded-pill text-bg-light text-dark me-1 mb-1">{{ skill }}</span>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted mb-0">No skills listed</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <h2 class="h4 mb-3">About the role</h2>
+    {% if job.description %}
+    <p class="mb-5">{{ job.description }}</p>
+    {% else %}
+    <p class="text-muted mb-5 fst-italic">No description provided.</p>
+    {% endif %}
+
+    <div class="bg-light rounded-4 p-4 d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+        <div>
+            <h5 class="mb-1">Ready to apply?</h5>
+            <p class="mb-0 text-muted">Introduce yourself and we’ll connect you with the recruiter.</p>
+        </div>
+        <button class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#applyModal">
+            I'm Interested
+        </button>
+    </div>
+</section>
+
+<!-- Apply modal -->
+<div class="modal fade" id="applyModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="POST" action="{{ url_for('apply_to_job', job_id=job.id) }}">
+            <div class="modal-header">
+                <div>
+                    <p class="text-uppercase text-muted small mb-0">Apply to</p>
+                    <h5 class="modal-title">{{ job.job_title }}</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Full name *</label>
+                    <input class="form-control" type="text" name="applicant_name" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email *</label>
+                    <input class="form-control" type="email" name="applicant_email" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Phone</label>
+                    <input class="form-control" type="text" name="applicant_phone">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Message *</label>
+                    <textarea class="form-control" name="applicant_message" rows="4" placeholder="Highlight experience, earliest start, etc."
+                        required></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary" type="submit">Send application</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

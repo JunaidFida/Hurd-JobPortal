@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <p class="text-uppercase text-muted small mb-1">Employer dashboard</p>
+            <h2 class="mb-1">Your posted jobs</h2>
+            <p class="text-muted mb-0">{{ jobs|length }} live posting{% if jobs|length != 1 %}s{% endif %} ready for applicants.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-outline-primary" href="{{ url_for('job_board') }}">Preview career site</a>
+            <a class="btn btn-primary" href="{{ url_for('job_form') }}">
+                <i class="bi bi-plus-circle me-2"></i>Post a job
+            </a>
+        </div>
+    </div>
+</section>
+
+{% if jobs %}
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Role</th>
+                    <th class="text-nowrap">Location</th>
+                    <th>Type</th>
+                    <th>Industries</th>
+                    <th class="text-center text-nowrap">Applicants</th>
+                    <th class="text-end">Posted</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for job in jobs %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ job.job_title }}</div>
+                        <div class="text-muted small">{{ job.company }}</div>
+                    </td>
+                    <td class="text-muted">{{ job.location }}</td>
+                    <td>
+                        <span class="badge text-bg-light text-dark me-1">{{ job.workplace }}</span>
+                        <span class="badge text-bg-light text-dark">{{ job.employment }}</span>
+                    </td>
+                    <td>
+                        {% if job.industries %}
+                            <span class="text-muted small">{{ job.industries|join(', ') }}</span>
+                        {% else %}
+                            <span class="text-muted small">—</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        <span class="badge rounded-pill text-bg-primary">
+                            {{ job.applications|length }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <div class="small text-muted">{{ job.created_at.strftime("%b %d, %Y") }}</div>
+                        <a class="small" href="{{ url_for('job_view', job_id=job.id) }}">View</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="bg-white rounded shadow-sm p-5 text-center">
+    <p class="lead mb-3">No jobs published yet.</p>
+    <p class="text-muted mb-4">Use the button above to post your first opening.</p>
+    <a class="btn btn-outline-primary" href="{{ url_for('job_form') }}">Post the first job</a>
+</div>
+{% endif %}
+{% endblock %}
+

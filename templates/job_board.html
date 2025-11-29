@@ -1,0 +1,175 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<section class="job-board-hero text-center text-white mb-5">
+    <div class="container py-5">
+        <p class="text-uppercase small mb-2 opacity-75">Careers</p>
+        <h1 class="display-6 fw-semibold">Join us</h1>
+        <p class="lead mb-4">Explore current openings across the GCC region.</p>
+        <a class="btn btn-light btn-lg fw-semibold" href="#openings">View Openings</a>
+    </div>
+</section>
+
+<section id="openings" class="job-board-content bg-white rounded-4 shadow-sm p-4 p-lg-5 mb-5">
+    <form method="get" class="row g-5">
+        <aside class="col-lg-3">
+            <div class="filter-panel p-3 p-lg-4">
+                <h5 class="fw-semibold mb-4">Filters</h5>
+
+                <div class="filter-block mb-4 pb-4 border-bottom">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="remote" id="remoteFilter"
+                            value="on" {% if filters.remote %}checked{% endif %}>
+                        <label class="form-check-label fw-semibold" for="remoteFilter">
+                            Remote Jobs <span class="text-muted">({{ stats.remote }})</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="filter-block mb-4 pb-4 border-bottom">
+                    <p class="text-uppercase text-muted small mb-2">Job Type</p>
+                    {% for employment in filter_options.job_types %}
+                    {% set count = stats.employment.get(employment, 0) %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="job_type"
+                            value="{{ employment }}" id="type-{{ loop.index }}"
+                            {% if employment in filters.job_type %}checked{% endif %}>
+                        <label class="form-check-label" for="type-{{ loop.index }}">
+                            {{ employment }} <span class="text-muted">({{ count }})</span>
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="filter-block mb-4 pb-4 border-bottom">
+                    <p class="text-uppercase text-muted small mb-2">Workplace</p>
+                    {% for workplace in filter_options.workplaces %}
+                    {% set count = stats.workplaces.get(workplace, 0) %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="workplace"
+                            value="{{ workplace }}" id="workplace-{{ loop.index }}"
+                            {% if workplace in filters.workplace %}checked{% endif %}>
+                        <label class="form-check-label" for="workplace-{{ loop.index }}">
+                            {{ workplace }} <span class="text-muted">({{ count }})</span>
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="filter-block mb-4 pb-4 border-bottom">
+                    <p class="text-uppercase text-muted small mb-2">City</p>
+                    <div class="filter-scroll">
+                        {% for city in filter_options.cities %}
+                        {% set count = stats.cities.get(city, 0) %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="city"
+                                value="{{ city }}" id="city-{{ loop.index }}"
+                                {% if city in filters.city %}checked{% endif %}>
+                            <label class="form-check-label" for="city-{{ loop.index }}">
+                                {{ city }} <span class="text-muted">({{ count }})</span>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="filter-block mb-4 pb-4 border-bottom">
+                    <p class="text-uppercase text-muted small mb-2">Country</p>
+                    <div class="filter-scroll">
+                        {% for country in filter_options.countries %}
+                        {% set count = stats.countries.get(country, 0) %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="country"
+                                value="{{ country }}" id="country-{{ loop.index }}"
+                                {% if country in filters.country %}checked{% endif %}>
+                            <label class="form-check-label" for="country-{{ loop.index }}">
+                                {{ country }} <span class="text-muted">({{ count }})</span>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="filter-block">
+                    <p class="text-uppercase text-muted small mb-2">Industry</p>
+                    <div class="input-group input-group-sm mb-3">
+                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+                        <input class="form-control border-start-0" type="text" placeholder="Search industry"
+                            name="industry_query" value="{{ filters.industry_query }}">
+                    </div>
+                    <div class="filter-scroll">
+                        {% for industry in filter_options.industries %}
+                        {% set count = stats.industries.get(industry, 0) %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="industry"
+                                value="{{ industry }}" id="industry-{{ loop.index }}"
+                                {% if industry in filters.industry %}checked{% endif %}>
+                            <label class="form-check-label" for="industry-{{ loop.index }}">
+                                {{ industry }} <span class="text-muted">({{ count }})</span>
+                            </label>
+                        </div>
+                        {% endfor %}
+                        {% if filter_options.industries|length == 0 %}
+                        <p class="text-muted small mb-0">No industries match that search.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="col-lg-9">
+            <div class="d-flex flex-column flex-lg-row gap-3 align-items-stretch mb-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+                    <input class="form-control border-start-0" type="text" placeholder="Job title or skill" name="q"
+                        value="{{ filters.q }}">
+                </div>
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-geo-alt"></i></span>
+                    <input class="form-control border-start-0" type="text" placeholder="City, Province or Country"
+                        name="where" value="{{ filters.where }}">
+                </div>
+                <button class="btn btn-primary px-4" type="submit">Search</button>
+            </div>
+
+            <p class="text-muted">{{ jobs|length }} result{% if jobs|length != 1 %}s{% endif %}
+                {% if stats.total %} · {{ stats.total }} total openings{% endif %}</p>
+
+            {% if jobs %}
+            <div class="list-group job-results">
+                {% for job in jobs %}
+                <a class="list-group-item list-group-item-action py-4 job-tile"
+                    href="{{ url_for('job_view', job_id=job.id) }}">
+                    <div class="d-flex justify-content-between align-items-start gap-3">
+                        <div>
+                            <h5 class="mb-1 text-primary">{{ job.job_title }}</h5>
+                            <p class="mb-1 text-muted">{{ job.location }}</p>
+                            <p class="mb-2">
+                                <span class="badge rounded-pill text-bg-light text-dark me-2">{{ job.workplace }}</span>
+                                <span class="badge rounded-pill text-bg-light text-dark">{{ job.employment }}</span>
+                            </p>
+                            <p class="text-muted small mb-0">
+                                {{ job.description or 'No description yet.' }}
+                            </p>
+                        </div>
+                        <div class="text-end">
+                            <p class="mb-2 fw-semibold">{{ job.employment }}</p>
+                            <p class="text-muted small mb-0">{{ job.created_at.strftime("%d/%m/%Y") }}</p>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <p class="lead mb-1">No openings match your filters.</p>
+                <p class="text-muted mb-4">Try clearing filters to see all available roles.</p>
+                <a class="btn btn-outline-primary" href="{{ url_for('job_board') }}">Reset filters</a>
+            </div>
+            {% endif %}
+        </div>
+    </form>
+</section>
+
+{% endblock %}
+

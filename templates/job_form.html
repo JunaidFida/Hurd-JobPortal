@@ -1,0 +1,179 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="text-center mb-5">
+    <p class="text-uppercase text-muted small mb-1">Hiring dashboard</p>
+    <h2 class="fw-semibold">Post a role in minutes</h2>
+    <p class="text-muted">Share the essentials below and we will promote the opening instantly.</p>
+</div>
+
+{% if errors %}
+<div class="alert alert-danger">
+    <p class="mb-2 fw-semibold">Please fix the following:</p>
+    <ul class="mb-0">
+        {% for error in errors %}
+        <li>{{ error }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<div class="row g-4 align-items-start">
+    <div class="col-lg-8">
+        <form id="jobForm" method="POST" action="{{ url_for('job_form') }}" novalidate class="job-form card shadow-sm">
+            <input type="hidden" id="skillsField" name="skills" value="{{ skills_snapshot }}">
+
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="step-number">1</div>
+                    <div>
+                        <p class="text-uppercase small text-muted mb-0">Position basics</p>
+                        <h5 class="mb-0">Tell us what you’re hiring for</h5>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="company" class="form-label">Company *</label>
+                        <input type="text" id="company" name="company" class="form-control" placeholder="Company" required
+                            value="{{ form_data.get('company', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="jobTitle" class="form-label">Job title *</label>
+                        <input type="text" id="jobTitle" name="jobTitle" class="form-control" placeholder="e.g. Product Manager"
+                            required value="{{ form_data.get('jobTitle', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="workplace" class="form-label">Workplace type *</label>
+                        {% set workplace_value = form_data.get('workplace', 'On-site') %}
+                        <select id="workplace" name="workplace" class="form-select" required>
+                            <option value="On-site" {% if workplace_value=='On-site' %}selected{% endif %}>On-site</option>
+                            <option value="Remote" {% if workplace_value=='Remote' %}selected{% endif %}>Remote</option>
+                            <option value="Hybrid" {% if workplace_value=='Hybrid' %}selected{% endif %}>Hybrid</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="location" class="form-label">Job location *</label>
+                        <input type="text" id="location" name="location" class="form-control"
+                            placeholder="City, region, country" required
+                            value="{{ form_data.get('location', 'Abu Dhabi, Abu Dhabi Emirate, United Arab Emirates') }}">
+                        <div class="form-text">Displayed to candidates looking in the same area.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="employment" class="form-label">Employment type *</label>
+                        {% set employment_value = form_data.get('employment', 'Full-time') %}
+                        <select id="employment" name="employment" class="form-select" required>
+                            <option value="Full-time" {% if employment_value=='Full-time' %}selected{% endif %}>Full-time</option>
+                            <option value="Part-time" {% if employment_value=='Part-time' %}selected{% endif %}>Part-time</option>
+                            <option value="Contract" {% if employment_value=='Contract' %}selected{% endif %}>Contract</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="seniority" class="form-label">Seniority level *</label>
+                        {% set seniority_value = form_data.get('seniority', '') %}
+                        <select id="seniority" name="seniority" class="form-select" required>
+                            <option value="">Choose one...</option>
+                            <option value="Entry" {% if seniority_value=='Entry' %}selected{% endif %}>Entry</option>
+                            <option value="Associate" {% if seniority_value=='Associate' %}selected{% endif %}>Associate</option>
+                            <option value="Mid" {% if seniority_value=='Mid' %}selected{% endif %}>Mid</option>
+                            <option value="Senior" {% if seniority_value=='Senior' %}selected{% endif %}>Senior</option>
+                            <option value="Manager" {% if seniority_value=='Manager' %}selected{% endif %}>Manager</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label for="industries" class="form-label">Recommended industries</label>
+                        <input id="industries" name="industries" class="form-control"
+                            placeholder="Finance, Consulting, Technology"
+                            value="{{ form_data.get('industries', '') }}">
+                        <div class="form-text">Comma separated list makes filters easier.</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Job function (select up to 3) *</label>
+                        {% set funcs = selected_job_funcs %}
+                        <select id="jobFunc" name="jobFunc" class="form-select" multiple required>
+                            {% for option in ["Sales","Marketing","Operations","Engineering","HR"] %}
+                            <option value="{{ option }}" {% if option in funcs %}selected{% endif %}>{{ option }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Hold Ctrl/Cmd and click to select more than one.</div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="m-0">
+
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="step-number">2</div>
+                    <div>
+                        <p class="text-uppercase small text-muted mb-0">Narrative</p>
+                        <h5 class="mb-0">Describe the day-to-day and must-have skills</h5>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="description" class="form-label">Job description</label>
+                    <textarea id="description" name="description" class="form-control" rows="6"
+                        placeholder="Share responsibilities, goals, and team culture (max 2000 chars)">{{ form_data.get('description', '') }}</textarea>
+                    <div class="form-text"><span id="descCount">{{ form_data.get('description', '')|length }}</span>/2000 characters</div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Skills spotlight (up to 10)</label>
+                    <div class="mb-2">
+                        <input id="skillInput" class="form-control" placeholder="Type a skill or choose from suggestions">
+                    </div>
+                    <div id="skillSuggestions" class="mb-2 d-flex flex-wrap gap-2"></div>
+                    <div id="skillChips" class="d-flex flex-wrap gap-2"></div>
+                    <div class="form-text">Click a suggestion or press Enter to add a skill. Click × to remove.</div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <button id="previewBtn" class="btn btn-outline-secondary" type="button">
+                        <i class="bi bi-eye me-1"></i> Preview job card
+                    </button>
+                    <div class="d-flex gap-2">
+                        <button id="resetBtn" class="btn btn-light" type="button">Reset</button>
+                        <button id="submitBtn" class="btn btn-primary" type="button">Publish job</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 sticky-lg-top" style="top: 90px;">
+            <div class="card-body">
+                <h5 class="mb-3">Posting checklist</h5>
+                <ul class="list-unstyled small text-muted mb-4">
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Clear job title & location</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Employment type & seniority</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Impact-focused description</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Highlighted skills & industries</li>
+                </ul>
+                <div class="bg-light rounded-3 p-3">
+                    <p class="small mb-1 text-uppercase text-muted">Need help?</p>
+                    <p class="mb-0">Our talent team can co-write job posts for niche roles. Reach out any time.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- preview modal (bootstrap) -->
+<div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Job Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="previewBody"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Close</button>
+                <button class="btn btn-primary" id="confirmSubmit" type="button">Confirm & Post</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
